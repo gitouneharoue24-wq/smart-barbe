@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Barber ELITE | الإصدار النهائي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --gold: #d4af37;
+            --black: #050505;
+            --card-bg: rgba(20, 20, 20, 0.95);
+        }
+
+        body {
+            background-color: var(--black);
+            color: #fff;
+            font-family: 'Tajawal', sans-serif;
+            margin: 0;
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        /* خلفية الشبكة المتحركة */
+        canvas { position: fixed; top: 0; left: 0; z-index: -1; }
+
+        /* التنقل */
+        nav {
+            display: flex; justify-content: space-around; align-items: center;
+            padding: 20px; background: rgba(0,0,0,0.9);
+            position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--gold);
+        }
+        nav .logo { font-size: 1.8rem; color: var(--gold); font-weight: 900; letter-spacing: 2px; }
+
+        /* الواجهة الرئيسية */
+        .hero {
+            height: 70vh; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center;
+        }
+        .hero h1 { font-size: 4rem; margin: 0; color: var(--gold); text-shadow: 0 0 20px rgba(212,175,55,0.5); }
+        .hero p { font-size: 1.2rem; color: #888; letter-spacing: 3px; }
+
+        /* معرض الخدمات (بديل الصور التالفة) */
+        .services-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px; padding: 50px; max-width: 1200px; margin: 0 auto;
+        }
+
+        .service-card {
+            background: var(--card-bg);
+            border: 1px solid #333;
+            border-radius: 20px;
+            height: 350px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service-card:hover {
+            border-color: var(--gold);
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.2);
+        }
+
+        .service-card i {
+            font-size: 5rem;
+            color: var(--gold);
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+        }
+
+        .service-card h3 { color: #fff; margin: 10px 0; font-size: 1.5rem; }
+        .service-card p { color: #666; font-size: 0.9rem; }
+
+        /* نظام الحجز */
+        .booking-box {
+            max-width: 600px; margin: 50px auto;
+            background: var(--card-bg); padding: 40px;
+            border-radius: 25px; border: 1px solid var(--gold);
+            text-align: center;
+        }
+
+        .btn-booking {
+            width: 100%; padding: 20px; background: var(--gold);
+            border: none; color: #000; font-weight: bold; font-size: 1.2rem;
+            border-radius: 12px; cursor: pointer; transition: 0.3s;
+        }
+        .btn-booking:hover { background: #fff; box-shadow: 0 0 20px var(--gold); }
+
+        #status-msg { margin-top: 20px; font-weight: bold; color: var(--gold); min-height: 24px; }
+
+        footer { padding: 40px; text-align: center; border-top: 1px solid #222; color: #444; }
+    </style>
+</head>
+<body>
+
+    <canvas id="neuralNet"></canvas>
+
+    <nav>
+        <div class="logo">ELITE BARBER</div>
+        <div style="display: flex; gap: 20px;">
+            <a href="#" style="color: #fff; text-decoration: none;">الرئيسية</a>
+            <a href="#services" style="color: #fff; text-decoration: none;">خدماتنا</a>
+            <a href="#book" style="color: #fff; text-decoration: none;">احجز موعداً</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <h1>فخامة المظهر</h1>
+        <p>تجربة حلاقة ذكية تناسب تطلعاتك</p>
+    </section>
+
+    <section id="services" class="services-grid">
+        <div class="service-card">
+            <i class="fas fa-cut"></i>
+            <h3>قصة شعر ملكية</h3>
+            <p>دقة متناهية بأحدث الأساليب</p>
+        </div>
+        <div class="service-card">
+            <i class="fas fa-user-tie"></i>
+            <h3>تحديد ذقن احترافي</h3>
+            <p>تحديد دقيق يبرز ملامح الوجه</p>
+        </div>
+        <div class="service-card">
+            <i class="fas fa-spa"></i>
+            <h3>عناية كاملة VIP</h3>
+            <p>تنظيف بشرة واسترخاء تام</p>
+        </div>
+    </section>
+
+    <section id="book" class="booking-box">
+        <h2 style="color: var(--gold);">احجز جلستك الآن</h2>
+        <p style="color: #888; margin-bottom: 30px;">سيقوم النظام بتحليل الجدول واختيار أفضل وقت متاح</p>
+        <button class="btn-booking" onclick="startBooking()">تفعيل الحجز الآلي</button>
+        <div id="status-msg"></div>
+    </section>
+
+    <footer>
+        <p>&copy; 2024 صالون النخبة الذكي | تجربة رقمية فريدة</p>
+    </footer>
+
+    <script>
+        // كود الخلفية المتحركة (النقاط)
+        const canvas = document.getElementById('neuralNet');
+        const ctx = canvas.getContext('2d');
+        let points = [];
+
+        function init() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            points = [];
+            for(let i=0; i<100; i++) {
+                points.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    sx: Math.random() * 0.5 - 0.25,
+                    sy: Math.random() * 0.5 - 0.25
+                });
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "rgba(212, 175, 55, 0.5)";
+            points.forEach(p => {
+                p.x += p.sx; p.y += p.sy;
+                if(p.x<0 || p.x>canvas.width) p.sx*=-1;
+                if(p.y<0 || p.y>canvas.height) p.sy*=-1;
+                ctx.beginPath(); ctx.arc(p.x, p.y, 1.5, 0, Math.PI*2); ctx.fill();
+            });
+            requestAnimationFrame(draw);
+        }
+
+        // كود نظام الحجز
+        function startBooking() {
+            const msg = document.getElementById('status-msg');
+            msg.innerHTML = '<i class="fas fa-sync fa-spin"></i> جاري فحص الجدول الزمني...';
+            
+            setTimeout(() => {
+                const times = ["10:30 AM", "01:15 PM", "04:00 PM", "07:45 PM"];
+                const pick = times[Math.floor(Math.random() * times.length)];
+                msg.style.color = "#27ae60";
+                msg.innerHTML = `<i class="fas fa-check-circle"></i> تم الحجز! موعدك المتاح: ${pick}`;
+            }, 2000);
+        }
+
+        window.addEventListener('resize', init);
+        init(); draw();
+    </script>
+</body>
+</html>
